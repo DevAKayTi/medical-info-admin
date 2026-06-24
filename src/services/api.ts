@@ -1,25 +1,23 @@
 import axios from 'axios';
 
-// ============================================================
-// Axios instance — swap VITE_API_URL for Laravel later
-// ============================================================
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1',
   headers: { 'Content-Type': 'application/json' },
-  timeout: 10000,
+  timeout: 15000,
+  withCredentials: true,
 });
 
-// Request interceptor — attach JWT
+// ── Attach JWT ──────────────────────────────────────────────
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('admin_token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
-// Response interceptor — handle 401 globally
+// ── Global 401 handler ──────────────────────────────────────
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -29,7 +27,7 @@ api.interceptors.response.use(
       window.location.href = '/login';
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;

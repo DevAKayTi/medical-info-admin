@@ -5,8 +5,9 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
-  role: UserRole;
+  role: string;
   avatar?: string;
+  permissions?: string[];
 }
 
 export interface LoginCredentials {

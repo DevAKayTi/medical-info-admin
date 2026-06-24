@@ -17,16 +17,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const saved = authService.getCurrentUser();
     const token = localStorage.getItem('admin_token');
-    if (saved && token) setUser(saved);
-    setIsLoading(false);
+    if (!token) { setIsLoading(false); return; }
+    // Validate token with server and refresh user data
+    authService.getMe()
+      .then((u) => { if (u) setUser(u); else { localStorage.removeItem('admin_token'); localStorage.removeItem('admin_user'); } })
+      .finally(() => setIsLoading(false));
   }, []);
 
   const login = async (email: string, password: string) => {
-    const { token, user: u } = await authService.login({ email, password });
-    localStorage.setItem('admin_token', token);
-    localStorage.setItem('admin_user', JSON.stringify(u));
+    const { user: u } = await authService.login({ email, password });
     setUser(u);
   };
 
